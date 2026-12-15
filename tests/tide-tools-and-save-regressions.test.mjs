@@ -156,4 +156,16 @@ for (const idx of [0, 5, 17, 35]) {
   check('legit save preserved', legit.unlocked === 5 && legit.muted === true && legit.curios.length === 4);
 }
 
+// --- R1 polish layout: twin panels dominate, belt/strip never overlap them.
+{
+  const panels = TT.LAYOUT.panels;
+  check('panels are 492 tall', panels.every((q) => q.h === 492));
+  check('panels end above belt', panels[0].y + panels[0].h <= TT.LAYOUT.beltY);
+  check('belt ends above strip', TT.LAYOUT.beltY + TT.LAYOUT.beltH <= TT.LAYOUT.stripY);
+  check('strip fits canvas', TT.LAYOUT.stripY + 46 <= 720);
+  check('center badge renderer exists', typeof TT.drawCenterBadge === 'function');
+  const c = TT.canvasToPanel(panels[1].x + panels[1].w / 2, panels[1].y + panels[1].h / 2);
+  check('panel center maps to panel space', c && c.panel === 1 && Math.abs(c.x - 500) < 1 && Math.abs(c.y - 380) < 1, JSON.stringify(c));
+}
+
 report('tide-tools-and-save-regressions');
