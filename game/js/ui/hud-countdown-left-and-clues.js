@@ -1,52 +1,23 @@
-// HUD: title, giant countdown, giant LEFT counter, clue purse, tide dots,
-// nav buttons, and the numeric proof strip that never leaves the frame.
-TT.button = function (ctx, x, y, w, h, label, action, opts) {
-  opts = opts || {};
-  TT.ui.buttons.push({ x: x, y: y, w: w, h: h, label: label, action: action, disabled: !!opts.disabled });
-  ctx.fillStyle = opts.disabled ? '#cbbfa5' : (opts.color || '#0e7c86');
-  TT.art.rr(ctx, x, y, w, h, opts.r || 12); ctx.fill();
-  ctx.strokeStyle = TT.INK; ctx.lineWidth = 3; ctx.stroke();
-  TT.art.text(ctx, label, x + w / 2, y + h / 2 + 1, opts.size || 21, opts.textColor || '#ffffff');
+// Backdrop and bottom strip. The bottom carries exactly one line of
+// big numbers — 36 / 288 / 12 / 48 — and the scene name. Everything
+// smaller than that was deleted on purpose.
+TT.drawBackdrop = function (c) {
+  c.fillStyle = '#f7ecd2';
+  c.fillRect(0, 0, TT.W, TT.H);
+  c.fillStyle = '#efe0bd';
+  for (var x = 0; x < TT.W; x += 64) c.fillRect(x, 0, 2, TT.H);
 };
-TT.pill = function (ctx, x, y, w, h, label, value, color) {
-  ctx.fillStyle = color;
-  TT.art.rr(ctx, x, y, w, h, 16); ctx.fill();
-  ctx.strokeStyle = TT.INK; ctx.lineWidth = 4; ctx.stroke();
-  TT.art.text(ctx, label, x + w / 2, y + 17, 17, 'rgba(255,255,255,0.9)');
-  TT.art.text(ctx, value, x + w / 2, y + h / 2 + 13, 42, '#ffffff');
+TT.drawBottomStrip = function (c) {
+  var G = TT.G;
+  TT.text(c, '36 SCENES  ·  288 DIFFERENCES  ·  12 TOOLS  ·  48 CURIOS',
+          18, 602, 30, '#22303c', 'left', 900);
+  TT.text(c, (G.sceneIndex + 1) + '/36  ' + G.scene.name.split(' at ')[0].toUpperCase(),
+          TT.W - 18, 602, 24, '#8a5a3b', 'right', 900);
 };
-TT.drawHud = function (ctx, run, t) {
-  TT.art.text(ctx, 'TWO TIDES, ONE LIE', 24, 28, 30, TT.INK, 'left', 900);
-  TT.art.text(ctx, (run.sceneIndex + 1) + '/36 ' + run.scene.meta.districtName + ' · ' + run.scene.meta.timeName, 24, 60, 16, '#5a6b72', 'left', 700);
-  var urgent = run.timeLeft <= 20 && !run.over;
-  var timerColor = urgent && Math.sin(t * 8) > 0 ? '#e63946' : '#173f4f';
-  TT.pill(ctx, 386, 8, 158, 72, run.freezeT > 0 ? 'TIDE FROZEN' : 'TIME', TT.fmtTime(run.timeLeft), timerColor);
-  TT.pill(ctx, 558, 8, 172, 72, 'FOUND', run.foundIds.length + ' / 8', '#ff5a4e');
-  TT.pill(ctx, 744, 8, 128, 72, 'CLUES', String(run.clues), '#f59e0b');
-  // tide street readout under the clues pill
-  var bx = 888;
-  [['MAP', 'map'], ['CODEX', 'codex'], ['HELP', 'help'], [TT.ui.paused ? 'GO' : 'PAUSE', 'pause'],
-   [TT.audio.muted ? 'MUTED' : 'SOUND', 'mute']].forEach(function (b) {
-    TT.button(ctx, bx, 14, 70, 52, b[0], b[1], { size: b[0].length > 4 ? 16 : 19 });
-    bx += 76;
-  });
-
-};
-TT.drawProofStrip = function (ctx, run) {
-  ctx.fillStyle = '#173f4f';
-  TT.art.rr(ctx, 24, TT.LAYOUT.stripY, 1232, 46, 14); ctx.fill();
-  TT.art.text(ctx, '36 SCENES  -  288 DIFFERENCES  -  12 TOOLS  -  48 CURIOS',
-    396, TT.LAYOUT.stripY + 24, 24, '#ffd166');
-  TT.art.text(ctx, 'SCORE ' + run.score + '   BANKED ' + run.banked,
-    1062, TT.LAYOUT.stripY + 24, 23, '#ffffff');
-};
-TT.drawBackdrop = function (ctx) {
-  ctx.fillStyle = '#fff3d9';
-  ctx.fillRect(0, 0, TT.CW, TT.CH);
-  ctx.fillStyle = 'rgba(14,124,134,0.08)';
-  for (var x = -40; x < TT.CW; x += 120) {
-    ctx.beginPath();
-    ctx.ellipse(x, TT.CH + 26, 90, 44, 0, Math.PI, Math.PI * 2);
-    ctx.fill();
-  }
+TT.button = function (c, x, y, w, h, label, action, fill, ink, size) {
+  c.fillStyle = fill;
+  c.strokeStyle = '#22303c'; c.lineWidth = 3.5;
+  TT.rr(c, x, y, w, h, 14); c.fill(); c.stroke();
+  TT.text(c, label, x + w / 2, y + h / 2 + 1, size || 24, ink || '#22303c', 'center', 900);
+  TT.buttons.push({ x: x, y: y, w: w, h: h, action: action });
 };

@@ -1,43 +1,31 @@
-// Campaign map: 9 district columns x 4 scenes, stars on cleared nodes,
-// locks on the rest. One giant title, one giant number.
-TT.drawMap = function (ctx, save) {
-  TT.art.text(ctx, '36 SCENES', 640, 62, 76, TT.INK, 'center', 900);
-  TT.art.text(ctx, '9 districts - every wrong tap floods a street - ' + TT.totalStars(save) + '/108 stars',
-    640, 112, 25, '#5a6b72');
-  var colW = 132, rowH = 104, x0 = 640 - colW * 4.5, y0 = 150;
-  for (var d = 0; d < 9; d++) {
-    var pal = TT.DISTRICTS[d];
-    var cx = x0 + d * colW + colW / 2;
-    ctx.fillStyle = pal.accent;
-    TT.art.rr(ctx, x0 + d * colW + 6, y0, colW - 12, 52, 12); ctx.fill();
-    var words = pal.name.split(' ');
-    TT.art.text(ctx, words[0].toUpperCase(), cx, y0 + 18, 19, '#ffffff');
-    TT.art.text(ctx, (words[1] || '').toUpperCase(), cx, y0 + 38, (words[1] || '').length > 8 ? 15 : 19, '#ffffff');
-    for (var s = 0; s < 4; s++) {
-      var idx = d * 4 + s;
-      var nx = x0 + d * colW + 10, ny = y0 + 66 + s * rowH;
-      var unlocked = idx < save.unlocked;
-      var stars = save.stars[idx] || 0;
-      TT.ui.buttons.push({ x: nx, y: ny, w: colW - 20, h: rowH - 14, label: 'Scene ' + (idx + 1),
-                           action: 'scene:' + idx, disabled: !unlocked });
-      ctx.fillStyle = unlocked ? '#fff7e6' : '#ddd2ba';
-      TT.art.rr(ctx, nx, ny, colW - 20, rowH - 14, 14); ctx.fill();
-      ctx.strokeStyle = stars === 3 ? '#f59e0b' : TT.INK;
-      ctx.lineWidth = stars === 3 ? 5 : 3; ctx.stroke();
-      if (unlocked) {
-        TT.art.circle(ctx, cx, ny + 32, 24, pal.sea, TT.INK);
-        TT.art.text(ctx, String(idx + 1), cx, ny + 33, 26, '#ffffff');
-        TT.art.text(ctx, TT.TIMES[s].name.toUpperCase(), cx, ny + 66, 14, '#5a6b72');
-        var starStr = '';
-        for (var k = 0; k < 3; k++) starStr += k < stars ? '\u2605' : '\u2606';
-        TT.art.text(ctx, starStr, cx, ny + 82, 19, '#f59e0b');
-      } else {
-        TT.art.text(ctx, 'LOCKED', cx, ny + 38, 19, '#8a7d63');
-        ctx.strokeStyle = '#8a7d63'; ctx.lineWidth = 5;
-        ctx.strokeRect(cx - 14, ny + 52, 28, 24);
-        ctx.beginPath(); ctx.arc(cx, ny + 52, 11, Math.PI, 0); ctx.stroke();
-      }
-    }
-  }
-  TT.button(ctx, 540, 656, 200, 52, 'BACK TO GAME', 'back', { size: 20 });
+// Campaign map: 9 districts across, 4 stops down, 36 scenes. Stars
+// under every cleared stop; locked stops are grey and honest about it.
+TT.drawMap = function (c) {
+  var G = TT.G, save = G.save;
+  TT.text(c, '36 SCENES', 40, 58, 54, '#22303c', 'left', 900);
+  TT.text(c, '9 districts · 288 differences · wrong tap = tide rises',
+          42, 102, 24, '#8a5a3b', 'left', 800);
+  TT.text(c, TT.totalStars(save) + ' STARS', TT.W - 40, 58, 40, '#b07d10', 'right', 900);
+  var colW = (TT.W - 80) / 9, top = 170, rowH = 108;
+  TT.DISTRICTS.forEach(function (d, di) {
+    var cx = 40 + colW * di + colW / 2;
+    c.fillStyle = d.pal.sky2;
+    TT.rr(c, 40 + colW * di + 5, 132, colW - 10, 30, 10); c.fill();
+    TT.text(c, d.hero.toUpperCase(), cx, 148, 16, '#ffffff', 'center', 900);
+    d.scenes.forEach(function (name, si) {
+      var idx = di * 4 + si, y = top + si * rowH + 34;
+      var unlocked = idx < save.unlocked, stars = save.stars[idx] || 0;
+      c.fillStyle = unlocked ? (stars ? '#ffb703' : '#ffffff') : '#d8cfb8';
+      c.strokeStyle = '#22303c'; c.lineWidth = 4;
+      TT.circle(c, cx, y, 34, true); TT.circle(c, cx, y, 34, false);
+      TT.text(c, unlocked ? String(idx + 1) : 'x', cx, y + 1, 28,
+              unlocked ? '#22303c' : '#9a8d6e', 'center', 900);
+      TT.text(c, stars ? '***'.slice(0, stars) : '', cx, y + 52, 22, '#e4572e', 'center', 900);
+      if (unlocked) TT.buttons.push({ x: cx - 40, y: y - 40, w: 80, h: 80, action: 'scene:' + idx });
+    });
+  });
+  TT.button(c, 40, 636, 220, 62, 'PLAY', 'play', '#1d7f4f', '#ffffff', 30);
+  TT.button(c, 280, 636, 240, 62, 'LEDGER', 'ledger', '#22303c', '#ffd23c', 30);
+  TT.button(c, 540, 636, 220, 62, 'CURIOS', 'codex', '#8a5a3b', '#ffffff', 30);
+  TT.text(c, save.curios.length + '/48 curios collected', TT.W - 40, 668, 26, '#22303c', 'right', 900);
 };

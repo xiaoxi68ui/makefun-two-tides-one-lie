@@ -1,33 +1,22 @@
-// Center seam badge: the remaining count as one giant yellow disc
-// straddling THEN and NOW, ringed by six tide-street segments that fill
-// blue as streets flood. One glance reads both stakes: how many are
-// left, and how much of the harbor is already underwater.
-TT.drawCenterBadge = function (ctx, run, t) {
-  var left = TT.remaining(run);
-  var pulse = 1 + Math.sin(t * 2.4) * 0.02;
-  ctx.save();
-  ctx.translate(640, 338);
-  ctx.scale(pulse, pulse);
-  // tide ring: 6 segments, flooded ones deep blue, dry ones pale
-  for (var s = 0; s < 6; s++) {
-    var a0 = -Math.PI / 2 + s * (Math.PI * 2 / 6) + 0.05;
-    var a1 = -Math.PI / 2 + (s + 1) * (Math.PI * 2 / 6) - 0.05;
-    ctx.beginPath();
-    ctx.arc(0, 0, 58, a0, a1);
-    var fillOrder = [2, 3, 1, 4, 0, 5]; // bottom segments flood first
-    ctx.strokeStyle = fillOrder.indexOf(s) < run.tide ? '#0878a0' : 'rgba(255,247,230,0.9)';
-    ctx.lineWidth = 13;
-    ctx.lineCap = 'round';
-    ctx.stroke();
+// The narrow column between the panels is the tide gauge: six street
+// blocks that fill blue as wrong taps flood them. It costs the
+// pictures nothing and the price of a miss is always in view.
+TT.drawTideGauge = function (c) {
+  var G = TT.G;
+  var x = TT.W / 2 - 11, top = 150, bh = 58, gap = 10;
+  for (var i = 0; i < 6; i++) {
+    var y = top + (5 - i) * (bh + gap);
+    var flooded = i < G.tide;
+    c.fillStyle = flooded ? '#17748c' : '#e7dcc0';
+    c.strokeStyle = '#22303c'; c.lineWidth = 3;
+    TT.rr(c, x, y, 22, bh, 7); c.fill(); c.stroke();
+    if (flooded) {
+      c.strokeStyle = 'rgba(255,255,255,0.8)'; c.lineWidth = 2.5;
+      c.beginPath();
+      c.moveTo(x + 3, y + 16);
+      c.quadraticCurveTo(x + 11, y + 10, x + 19, y + 16);
+      c.stroke();
+    }
   }
-  ctx.beginPath();
-  ctx.arc(0, 0, 50, 0, Math.PI * 2);
-  ctx.fillStyle = left <= 1 ? '#e63946' : '#ffd166';
-  ctx.fill();
-  ctx.strokeStyle = TT.INK;
-  ctx.lineWidth = 5;
-  ctx.stroke();
-  TT.art.text(ctx, String(left), 0, -12, 56, left <= 1 ? '#ffffff' : TT.INK);
-  TT.art.text(ctx, 'LEFT', 0, 26, 21, left <= 1 ? '#ffffff' : TT.INK);
-  ctx.restore();
+  TT.text(c, G.tide + '/6', TT.W / 2, top + 6 * (bh + gap) + 8, 17, '#17748c', 'center', 900);
 };
