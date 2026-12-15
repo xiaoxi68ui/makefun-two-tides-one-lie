@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TWO TIDES, ONE LIE: every wrong tap floods a street. Bank the clue or drown the clock. 36 scenes, 288 differences, 12 tools, 9 districts</title>
+<meta name="description" content="Spot the difference where every wrong tap floods a street. 36 scenes, 288 differences, 12 tools, 48 curios.">
+<link rel="stylesheet" href="styles/cream-poster-layout.css">
+<link rel="stylesheet" href="styles/big-signal-type.css">
+<link rel="stylesheet" href="styles/tool-belt-and-panels.css">
+</head>
+<body>
+<main class="stage">
+<canvas id="game" width="1280" height="720" aria-label="Two Tides One Lie spot the difference game"></canvas>
+</main>
+<p class="tagline"><span class="alarm">Wrong tap = tide rises!</span> <span class="calm">Bank the clue or drown the clock.</span></p>
+<p class="howto">Tap either panel - <kbd>Arrows</kbd> + <kbd>Enter</kbd> keyboard cursor - <kbd>1</kbd>-<kbd>9</kbd> <kbd>0</kbd> <kbd>Q</kbd> <kbd>W</kbd> tools - <kbd>H</kbd> help - <kbd>M</kbd> mute - <kbd>P</kbd> pause</p>
+<script src="js/core/01-seeded-rng-and-clamp.js"></script>
+<script src="js/data/9-districts-36-scene-names.js"></script>
+<script src="js/data/12-tools-clue-economy.js"></script>
+<script src="js/data/48-harbor-curios-codex.js"></script>
+<script src="js/world/harbor-object-slots-28-per-scene.js"></script>
+<script src="js/world/8-difference-kinds-missing-to-count.js"></script>
+<script src="js/world/3-decoy-reflections-that-lie.js"></script>
+<script src="js/world/seeded-scene-generator-8-differences.js"></script>
+<script src="js/state/save-sanitise-forged-progress.js"></script>
+<script src="js/state/game-state-and-screen-router.js"></script>
+<script src="js/tide/6-streets-wrong-tap-floods-one.js"></script>
+<script src="js/tide/drain-freeze-sandbag-tool-effects.js"></script>
+<script src="js/rules/combo-clock-and-elevation-score.js"></script>
+<script src="js/rules/tap-judging-found-miss-decoy.js"></script>
+<script src="js/rules/win-lose-stars-and-unlocks.js"></script>
+<script src="js/art/sky-sun-clouds-gulls.js"></script>
+<script src="js/art/houses-roofs-lit-windows.js"></script>
+<script src="js/art/boats-masts-sails-flags.js"></script>
+<script src="js/art/market-stalls-crates-barrels.js"></script>
+<script src="js/art/lamps-bells-clocks-signs.js"></script>
+<script src="js/art/cats-crabs-and-harbor-critters.js"></script>
+<script src="js/art/flood-water-over-streets.js"></script>
+<script src="js/art/twin-panels-then-vs-now.js"></script>
+<script src="js/fx/found-rings-miss-x-particles.js"></script>
+<script src="js/fx/floating-score-and-signal-banner.js"></script>
+<script src="js/audio/webaudio-chimes-and-splashes.js"></script>
+<script src="js/ui/hud-countdown-left-and-clues.js"></script>
+<script src="js/ui/tool-belt-12-clickable-tools.js"></script>
+<script src="js/ui/campaign-map-36-scenes.js"></script>
+<script src="js/ui/codex-grid-48-curios.js"></script>
+<script src="js/ui/ledger-settlement-and-stars.js"></script>
+<script src="js/ui/help-pause-and-title-cards.js"></script>
+<script src="js/input/mouse-tap-either-panel.js"></script>
+<script src="js/input/keyboard-cursor-and-tool-keys.js"></script>
+<script src="js/core/02-boot-and-frame-loop.js"></script>
+</body>
+</html>
