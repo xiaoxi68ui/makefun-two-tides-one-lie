@@ -1,8 +1,11 @@
 # TWO TIDES, ONE LIE: every wrong tap floods a street — bank the clue or drown the clock. 36 scenes, 288 differences, 12 tools, 9 districts
 
-![Bounty](https://make.fun/badge/bounty/best-spot-the-difference-game-20261215-0400)
-![Repo](https://make.fun/badge/repo/xiaoxi68ui/makefun-two-tides-one-lie)
-![Play](https://make.fun/badge/play/xiaoxi68ui/makefun-two-tides-one-lie)
+[![bounty](https://make.fun/badge/best-spot-the-difference-game-20261215-0400.svg)](https://make.fun/bounty/best-spot-the-difference-game-20261215-0400)
+[![rank](https://make.fun/badge/best-spot-the-difference-game-20261215-0400/xiaoxi68ui/makefun-two-tides-one-lie/rank.svg)](https://make.fun/bounty/best-spot-the-difference-game-20261215-0400)
+[![reward](https://make.fun/badge/best-spot-the-difference-game-20261215-0400/xiaoxi68ui/makefun-two-tides-one-lie/reward.svg)](https://make.fun/bounty/best-spot-the-difference-game-20261215-0400)
+
+Entry for the make.fun bounty **"Make the best spot the difference game"**:
+<https://make.fun/bounty/best-spot-the-difference-game-20261215-0400>
 
 A spot-the-difference game where the harbor fights back. Two near-identical
 panels — THEN vs NOW — hide 8 differences. Every wrong tap floods one of six
