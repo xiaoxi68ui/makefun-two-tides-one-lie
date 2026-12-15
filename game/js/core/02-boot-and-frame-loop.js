@@ -4,9 +4,9 @@ TT.applyShotPreset = function (shot) {
   TT.ui.shot = shot;
   var save = TT.freshSave();
   if (shot === 'cover') {
-    save.unlocked = 12;
+    save.unlocked = 36;
     TT.ui.save = save;
-    TT.startScene(6);                    // Sunny Pier, market noon colors
+    TT.startScene(34);                   // Golden Lighthouse, lantern dusk
     var run = TT.ui.run;
     // Find three spread-out differences so rings read across both panels.
     var sorted = run.scene.differences.slice().sort(function (a, b) { return a.y - b.y; });
@@ -18,10 +18,27 @@ TT.applyShotPreset = function (shot) {
     run.misses.push({ panel: 1, x: 770, y: 250 });
     run.banner = 'WRONG TAP = TIDE RISES!';
     run.bannerT = 999;
-    run.message = 'Bank the clue or drown the clock?';
+    run.message = 'FOUND: ' + sorted[4].label + '  +150 — bank the clue?';
     run.messageT = 999;
     run.sandbags = 1;
     run.toolsUsed = { sandbag: 1, hint: 1 };
+  } else if (shot === 'night') {
+    save.unlocked = 36;
+    TT.ui.save = save;
+    TT.startScene(31);                   // Moon Bell at Indigo Wharf
+    var nrun = TT.ui.run;
+    var nsorted = nrun.scene.differences.slice().sort(function (a, b) { return a.y - b.y; });
+    nsorted.slice(0, 7).forEach(function (d) { nrun.foundIds.push(d.id); });
+    nrun.tide = 4;                       // two streets left dry, houses still readable
+    nrun.timeLeft = 18;
+    nrun.clues = 6; nrun.banked = 4; nrun.combo = 5; nrun.bestCombo = 5;
+    nrun.score = 1930;
+    nrun.banner = 'TWO STREETS LEFT DRY!';
+    nrun.bannerT = 999;
+    nrun.message = 'FOUND: ' + nsorted[6].label + '  +210';
+    nrun.messageT = 999;
+    nrun.sandbags = 1;
+    nrun.toolsUsed = { drain: 1, sandbag: 1, hint: 1, mirror: 1 };
   } else if (shot === 'map') {
     save.unlocked = 19;
     for (var s = 0; s < 18; s++) save.stars[s] = (s % 3) + 1;
@@ -69,11 +86,12 @@ TT.drawFrame = function (ctx, t) {
     TT.drawHud(ctx, run, t);
     TT.drawPanel(ctx, run, 0, t);
     TT.drawPanel(ctx, run, 1, t);
+    TT.drawCenterBadge(ctx, run, t);
     if (run.combo >= 2) {
       ctx.fillStyle = '#e63946';
-      TT.art.rr(ctx, 582, 94, 116, 32, 10); ctx.fill();
+      TT.art.rr(ctx, 582, 404, 116, 32, 10); ctx.fill();
       ctx.strokeStyle = '#fff7e6'; ctx.lineWidth = 3; ctx.stroke();
-      TT.art.text(ctx, 'COMBO x' + run.combo, 640, 111, 19, '#ffffff');
+      TT.art.text(ctx, 'COMBO x' + run.combo, 640, 421, 19, '#ffffff');
     }
     TT.drawToolBelt(ctx, run);
     TT.drawProofStrip(ctx, run);
@@ -93,7 +111,7 @@ TT.boot = function () {
   var ctx = canvas.getContext('2d');
   var params = new URLSearchParams(window.location.search);
   var shot = params.get('shot');
-  if (shot && ['cover', 'map', 'codex', 'ledger'].indexOf(shot) >= 0) {
+  if (shot && ['cover', 'night', 'map', 'codex', 'ledger'].indexOf(shot) >= 0) {
     document.body.classList.add('shot');
     TT.applyShotPreset(shot);
   } else {
