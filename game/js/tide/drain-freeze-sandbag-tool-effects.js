@@ -1,66 +1,55 @@
-// Tool effects: spend clue tokens or bank them. Returns {ok, message}.
-// Banking is free and final for those clues: that is the core dilemma.
-TT.useTool = function (run, toolId) {
-  var tool = TT.toolById(toolId);
-  if (!tool) return { ok: false, message: 'Unknown tool' };
-  if (run.over) return { ok: false, message: 'Scene is over' };
-  var used = run.toolsUsed[toolId] || 0;
-  if (used >= tool.uses) return { ok: false, message: tool.full + ' is spent' };
-  if (run.clues < tool.cost) return { ok: false, message: 'Need ' + tool.cost + ' clues for ' + tool.full };
-
-  var msg = '';
-  switch (toolId) {
-    case 'drain':
-      if (run.tide <= 0) return { ok: false, message: 'Tide is already at the floor' };
-      run.tide = Math.max(0, run.tide - 2);
-      msg = 'Drain Pump: tide drops 2 streets!';
-      break;
-    case 'freeze': run.freezeT = 15; msg = 'Tide frozen for 15 seconds.'; break;
-    case 'sandbag': run.sandbags++; msg = 'Sandbag stacked. Next flood is blocked.'; break;
-    case 'hint': case 'bell': {
-      var target = TT.hintTarget(run);
-      if (!target) return { ok: false, message: 'Nothing left to hint' };
-      run.hintId = target.id; run.hintT = 5;
-      if (toolId === 'bell') { run.freezeT = 15; msg = 'Bell tolls: tide frozen, lantern lit!'; }
-      else msg = 'Hint Lantern pulses on one difference.';
-      break;
-    }
-    case 'mirror': run.mirrorT = 8; msg = 'Mirror Check: lying reflections marked!'; break;
-    case 'second': {
-      var found = TT.secondLook(run);
-      if (!found) return { ok: false, message: 'Nothing left to find' };
-      msg = 'Second Look found: ' + found.label;
-      break;
-    }
-    case 'clock': run.timeLeft += 20; msg = 'Clock Wind: +20 seconds.'; break;
-    case 'magnet': run.magnetFinds = 3; msg = 'Clue Magnet: next 3 finds earn +1 clue.'; break;
-    case 'chart': run.chartT = 8; msg = 'Tide Chart: left per street shown.'; break;
-    case 'boots': run.dryBootsT = 12; msg = 'Dry Boots: tap flooded spots, one miss is free.'; break;
-    case 'bank':
-      if (run.clues <= 0) return { ok: false, message: 'No clues to bank' };
-      run.banked += run.clues;
-      run.score += run.clues * 50;
-      msg = 'Banked ' + run.clues + ' clues for +' + (run.clues * 50) + ' score!';
-      run.clues = 0;
-      break;
+// All twelve tools, each a real effect bought with clues. Spending a
+// clue here means not banking it: that tension is the game.
+TT.useTool = function (id) {
+  var G = TT.G, tool = TT.toolById(id);
+  if (!tool || G.screen !== 'play' || G.over || G.paused) return false;
+  if (G.clues < tool.cost) {
+    TT.say(tool.name + ' needs ' + tool.cost + ' clues. Bank less, find more!', 'bad', 2.2);
+    return false;
   }
-  run.clues -= tool.cost;
-  run.toolsUsed[toolId] = used + 1;
-  run.message = msg; run.messageT = 3.5;
-  return { ok: true, message: msg, tool: tool };
+  var unfound = G.scene.diffs.filter(function (d) { return !d.found; });
+  G.clues -= tool.cost;
+  if (id === 'hint' && unfound.length) {
+    G.hintSlot = unfound[0].slot; G.hintUntil = G.now + 2.5;
+    TT.say('Hint: watch the pulsing ring.', 'info');
+  } else if (id === 'freeze') {
+    G.freezeUntil = G.now + 10; TT.say('Clock frozen for 10 seconds.', 'good');
+  } else if (id === 'drain') {
+    G.tide = Math.max(0, G.tide - 1); TT.say('Drained: ' + G.tide + '/6 streets flooded.', 'good');
+  } else if (id === 'sandbag') {
+    G.sandbag = true; TT.say('Sandbag ready: next flood is blocked.', 'good');
+  } else if (id === 'lantern') {
+    G.lanternUntil = G.now + 5; TT.say('Lantern lit: decoys exposed!', 'good');
+  } else if (id === 'compass') {
+    var left = unfound.filter(function (d) { return d.x < 0.5; }).length;
+    TT.say('Compass: ' + left + ' lies west, ' + (unfound.length - left) + ' east.', 'info', 3);
+  } else if (id === 'bell') {
+    G.time += 8; TT.say('Harbor bell: +8 seconds.', 'good');
+  } else if (id === 'net') {
+    G.comboNet = true; TT.say('Combo net rigged: a miss keeps your combo.', 'good');
+  } else if (id === 'anchor') {
+    G.anchorUntil = G.now + 20; TT.say('Anchored: tide held for 20 seconds.', 'good');
+  } else if (id === 'spyglass') {
+    G.spyglassUntil = G.now + 12; TT.say('Spyglass: taps reach further.', 'good');
+  } else if (id === 'chart') {
+    var top = unfound.filter(function (d) { return d.y < 0.5; }).length;
+    TT.say('Tide chart: ' + top + ' lies high, ' + (unfound.length - top) + ' low.', 'info', 3);
+  } else if (id === 'second' && unfound.length) {
+    TT.foundDiff(unfound[0], true);
+  }
+  TT.sfx('tool');
+  return true;
 };
-TT.hintTarget = function (run) {
-  // Prefer the difference closest to drowning: lowest street first.
-  var left = run.scene.differences.filter(function (d) { return !TT.isFound(run, d.id); });
-  if (!left.length) return null;
-  left.sort(function (a, b) { return a.street - b.street || b.y - a.y; });
-  return left[0];
-};
-TT.secondLook = function (run) {
-  var left = run.scene.differences.filter(function (d) { return !TT.isFound(run, d.id); });
-  if (!left.length) return null;
-  var dry = left.filter(function (d) { return !TT.isFlooded(run, d.y); });
-  var target = (dry.length ? dry : left)[0];
-  TT.awardFind(run, target, 'second');
-  return target;
+TT.bankClues = function () {
+  var G = TT.G;
+  if (G.screen !== 'play' || G.over) return false;
+  if (G.clues <= 0) { TT.say('No clues to bank. Find a lie first!', 'bad', 2); return false; }
+  var n = G.clues;
+  G.time += n * TT.BANK_SECONDS_PER_CLUE;
+  G.score += n * TT.BANK_POINTS_PER_CLUE;
+  G.clues = 0;
+  TT.say('Banked ' + n + ' clues: +' + (n * TT.BANK_SECONDS_PER_CLUE) + 's, +' +
+         (n * TT.BANK_POINTS_PER_CLUE) + ' pts.', 'good', 2.6);
+  TT.sfx('bank');
+  return true;
 };
