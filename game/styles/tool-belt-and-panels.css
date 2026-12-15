@@ -1,0 +1,30 @@
+/* Panel and tool-belt framing accents plus small-screen behavior.
+   The belt itself is drawn in canvas; CSS keeps the stage legible and
+   the page chrome out of the way on narrow screens. */
+.stage { position: relative; }
+.stage::before,
+.stage::after {
+  content: "";
+  position: absolute;
+  top: -8px;
+  width: 54px;
+  height: 18px;
+  background: rgba(255, 209, 102, 0.85);
+  border: 2px solid rgba(23, 63, 79, 0.25);
+  border-radius: 3px;
+  z-index: 2;
+  pointer-events: none;
+}
+.stage::before { left: 6%; transform: rotate(-4deg); }
+.stage::after { right: 6%; transform: rotate(4deg); }
+@media (max-width: 640px) {
+  body { padding: 6px; justify-content: flex-start; }
+  .tagline { margin-top: 10px; }
+  .howto { display: none; }
+  canvas#game { border-radius: 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .stage::before, .stage::after { transform: none; }
+}
+
+body.shot .stage::before, body.shot .stage::after { display: none; }
