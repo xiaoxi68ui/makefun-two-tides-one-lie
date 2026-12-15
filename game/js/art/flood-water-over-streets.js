@@ -3,7 +3,7 @@
 TT.drawFlood = function (ctx, run, t) {
   if (run.tide <= 0) return;
   var fy = TT.floodY(run.tide);
-  ctx.fillStyle = 'rgba(14,150,160,0.5)';
+  ctx.fillStyle = 'rgba(8,120,150,0.66)';
   ctx.beginPath();
   ctx.moveTo(0, fy);
   for (var x = 0; x <= TT.PW; x += 40) {

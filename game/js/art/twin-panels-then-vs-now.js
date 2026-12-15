@@ -2,10 +2,10 @@
 // 8 differences, 3 lying reflections, flood water over the streets.
 TT.LAYOUT = {
   panels: [
-    { x: 24, y: 104, w: 604, h: 448 },
-    { x: 652, y: 104, w: 604, h: 448 }
+    { x: 24, y: 92, w: 604, h: 492 },
+    { x: 652, y: 92, w: 604, h: 492 }
   ],
-  beltY: 562, beltH: 84, stripY: 656
+  beltY: 592, beltH: 64, stripY: 664
 };
 TT.panelToCanvas = function (panel, x, y) {
   var p = TT.LAYOUT.panels[panel];
@@ -56,7 +56,7 @@ TT.drawPanel = function (ctx, run, panel, t) {
   grad.addColorStop(0.84, pal.sea); grad.addColorStop(1, pal.sea);
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, TT.PW, TT.PH);
-  ctx.fillStyle = 'rgba(42,157,143,0.35)';
+  ctx.fillStyle = 'rgba(14,124,134,0.45)';
   ctx.beginPath();
   ctx.moveTo(0, 430);
   ctx.quadraticCurveTo(220, 330, 460, 420);
@@ -92,7 +92,8 @@ TT.drawPanel = function (ctx, run, panel, t) {
   ctx.restore();
   // THEN / NOW chip
   ctx.fillStyle = panel === 0 ? '#0e7c86' : '#ff5a4e';
-  TT.art.rr(ctx, p.x + 14, p.y + 12, 132, 46, 12); ctx.fill();
+  var chipX = panel === 0 ? p.x + 14 : p.x + p.w - 146;
+  TT.art.rr(ctx, chipX, p.y + 12, 132, 46, 12); ctx.fill();
   ctx.strokeStyle = '#fff7e6'; ctx.lineWidth = 3; ctx.stroke();
-  TT.art.text(ctx, panel === 0 ? 'THEN' : 'NOW', p.x + 80, p.y + 36, 32, '#ffffff');
+  TT.art.text(ctx, panel === 0 ? 'THEN' : 'NOW', chipX + 66, p.y + 36, 32, '#ffffff');
 };
