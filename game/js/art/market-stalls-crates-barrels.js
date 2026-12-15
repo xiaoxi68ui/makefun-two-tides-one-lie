@@ -1,63 +1,62 @@
-// Market stalls with striped awnings and word banners, crate stacks and
-// barrel rows whose count is a difference kind.
-TT.drawStall = function (ctx, o) {
-  var w = o.w, h = o.h, x = o.x - w / 2, y = o.y - h / 2;
-  ctx.strokeStyle = '#7a4a21'; ctx.lineWidth = 8; ctx.lineCap = 'round';
-  [[x + 12], [x + w - 12]].forEach(function (px) {
-    ctx.beginPath(); ctx.moveTo(px[0], y + 30); ctx.lineTo(px[0], y + h); ctx.stroke();
-  });
-  // awning stripes; flip mirrors the stripe phase
-  var stripes = 6;
-  for (var i = 0; i < stripes; i++) {
-    var sx = x - 8 + (w + 16) * i / stripes;
-    ctx.fillStyle = ((i + (o.flip ? 1 : 0)) % 2 === 0) ? o.c : '#fff7e6';
-    ctx.strokeStyle = TT.INK; ctx.lineWidth = 4;
-    ctx.beginPath();
-    ctx.moveTo(sx, y + 44); ctx.lineTo(sx + (w + 16) / stripes, y + 44);
-    ctx.lineTo(sx + (w + 16) / stripes - 8, y); ctx.lineTo(sx + 8, y);
-    ctx.closePath(); ctx.fill(); ctx.stroke();
+// Street furniture: barrels, crates and the anchor sign. Big shapes,
+// thick outlines, one slot each.
+TT.drawStreet = function (c, p, scene, side) {
+  var pal = scene.pal, groundY = p.y + 0.92 * p.h;
+  // barrels
+  var fx = TT.varFx(TT.kindOf(scene, side, 'barrel'));
+  if (!fx.skip) {
+    var bx = p.x + (0.35 + fx.dx) * p.w, bw = 0.045 * p.w * fx.scale, bh = 0.11 * p.h;
+    var n = fx.extra ? 3 : 2;
+    for (var i = 0; i < n; i++) {
+      var x = bx + (i - (n - 1) / 2) * (bw + 6);
+      c.fillStyle = fx.swap ? '#2a9d8f' : '#a9713f';
+      c.strokeStyle = pal.ink; c.lineWidth = 4;
+      TT.rr(c, x - bw / 2, groundY - bh, bw, bh, 10); c.fill(); c.stroke();
+      c.beginPath();
+      c.moveTo(x - bw / 2, groundY - bh * 0.68); c.lineTo(x + bw / 2, groundY - bh * 0.68);
+      c.moveTo(x - bw / 2, groundY - bh * 0.32); c.lineTo(x + bw / 2, groundY - bh * 0.32);
+      c.stroke();
+    }
+    if (fx.symbol) TT.text(c, 'RUM', bx, groundY - bh / 2, 17, '#ffffff');
   }
-  // banner word
-  ctx.fillStyle = '#173f4f';
-  TT.art.rr(ctx, o.x - 62, y + 50, 124, 38, 8); ctx.fill();
-  TT.art.text(ctx, o.text || 'SHOP', o.x, y + 70, 27, '#ffd166');
-  // counter + goods
-  ctx.fillStyle = '#c98a4b'; ctx.strokeStyle = TT.INK; ctx.lineWidth = 5;
-  ctx.fillRect(x + 6, y + h * 0.68, w - 12, h * 0.32);
-  ctx.strokeRect(x + 6, y + h * 0.68, w - 12, h * 0.32);
-  var goods = ['#ff5a4e', '#ffb703', '#06d6a0', '#ff8fab', '#ffd166'];
-  for (var g = 0; g < 5; g++) {
-    TT.art.circle(ctx, x + w * (0.16 + g * 0.17), y + h * 0.62, 17, goods[(g + o.v) % goods.length], TT.INK);
+  // crates
+  fx = TT.varFx(TT.kindOf(scene, side, 'crate'));
+  if (!fx.skip) {
+    var cx = p.x + (0.70 + fx.dx) * p.w, cs = 0.052 * p.w * fx.scale;
+    function crate(x, y, s) {
+      c.fillStyle = fx.swap ? '#e9c46a' : '#c98d4b';
+      c.strokeStyle = pal.ink; c.lineWidth = 4;
+      TT.rr(c, x - s / 2, y - s, s, s, 4); c.fill(); c.stroke();
+      c.beginPath();
+      c.moveTo(x - s / 2, y - s); c.lineTo(x + s / 2, y);
+      c.moveTo(x + s / 2, y - s); c.lineTo(x - s / 2, y);
+      c.stroke();
+    }
+    crate(cx - cs * 0.55, groundY, cs);
+    crate(cx + cs * 0.55, groundY, cs);
+    crate(cx, groundY - cs, cs * 0.9);
+    if (fx.extra) crate(cx, groundY - cs * 1.9, cs * 0.8);
+    if (fx.symbol) TT.text(c, 'FISH', cx, groundY - cs * 1.45, 16, pal.ink);
   }
-};
-TT.drawCrates = function (ctx, o) {
-  var positions = [[-0.26, 0.22], [0.26, 0.22], [0, -0.26], [-0.26, -0.26], [0.26, -0.26]];
-  var n = TT.clamp(o.count, 1, 5);
-  for (var i = 0; i < n; i++) {
-    var cx = o.x + positions[i][0] * o.w, cy = o.y + positions[i][1] * o.h;
-    var s = o.w * 0.46;
-    ctx.fillStyle = o.c; ctx.strokeStyle = TT.INK; ctx.lineWidth = 5;
-    ctx.fillRect(cx - s / 2, cy - s / 2, s, s);
-    ctx.strokeRect(cx - s / 2, cy - s / 2, s, s);
-    ctx.beginPath();
-    ctx.moveTo(cx - s / 2, cy - s / 2); ctx.lineTo(cx + s / 2, cy + s / 2);
-    ctx.moveTo(cx + s / 2, cy - s / 2); ctx.lineTo(cx - s / 2, cy + s / 2);
-    ctx.stroke();
-  }
-};
-TT.drawBarrels = function (ctx, o) {
-  var n = TT.clamp(o.count, 1, 5);
-  for (var i = 0; i < n; i++) {
-    var bx = o.x + (i - (n - 1) / 2) * o.w * 0.34;
-    var bw = o.w * 0.32, bh = o.h * 0.92;
-    ctx.fillStyle = o.c; ctx.strokeStyle = TT.INK; ctx.lineWidth = 5;
-    TT.art.rr(ctx, bx - bw / 2, o.y - bh / 2, bw, bh, 16); ctx.fill(); ctx.stroke();
-    ctx.strokeStyle = '#5d3a17'; ctx.lineWidth = 6;
-    [-0.28, 0, 0.28].forEach(function (f) {
-      ctx.beginPath();
-      ctx.moveTo(bx - bw / 2, o.y + f * bh);
-      ctx.quadraticCurveTo(bx, o.y + f * bh + 8, bx + bw / 2, o.y + f * bh);
-      ctx.stroke();
-    });
+  // anchor sign hanging right of the hero
+  fx = TT.varFx(TT.kindOf(scene, side, 'anchor'));
+  if (!fx.skip) {
+    var ax = p.x + (0.76 + fx.dx) * p.w, ay = p.y + 0.38 * p.h, as = 0.038 * p.w * fx.scale;
+    c.strokeStyle = pal.ink; c.lineWidth = 5; c.lineCap = 'round';
+    c.beginPath(); c.moveTo(ax, ay - as * 1.7); c.lineTo(ax, ay - as * 0.9); c.stroke();
+    c.fillStyle = fx.swap ? '#ffd23c' : pal.hero;
+    TT.circle(c, ax, ay, as * 1.25, true);
+    c.lineWidth = 4; TT.circle(c, ax, ay, as * 1.25, false);
+    c.strokeStyle = fx.dark ? '#8d99ae' : pal.accent; c.lineWidth = 6;
+    if (fx.symbol) {
+      TT.text(c, '?', ax, ay + 2, 40, pal.accent);
+    } else {
+      c.beginPath();
+      c.moveTo(ax, ay - as * 0.75); c.lineTo(ax, ay + as * 0.75);
+      c.moveTo(ax - as * 0.5, ay - as * 0.35); c.lineTo(ax + as * 0.5, ay - as * 0.35);
+      c.stroke();
+      c.beginPath(); c.arc(ax, ay + as * 0.25, as * 0.62, 0.15 * Math.PI, 0.85 * Math.PI); c.stroke();
+    }
+    if (fx.extra) TT.text(c, '*', ax + as * 1.5, ay - as, 28, '#ffd23c');
   }
 };

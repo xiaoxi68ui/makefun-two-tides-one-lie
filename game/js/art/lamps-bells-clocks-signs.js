@@ -1,50 +1,63 @@
-// Street furniture: glowing lamps, the harbor bell and word signs whose
-// text swap is a headline difference.
-TT.drawLamp = function (ctx, o, t) {
-  var h = o.h;
-  ctx.strokeStyle = TT.INK; ctx.lineWidth = 8; ctx.lineCap = 'round';
-  ctx.beginPath(); ctx.moveTo(o.x, o.y + h / 2); ctx.lineTo(o.x, o.y - h / 2 + 26); ctx.stroke();
-  ctx.beginPath(); ctx.moveTo(o.x - 22, o.y + h / 2); ctx.lineTo(o.x + 22, o.y + h / 2); ctx.stroke();
-  var glow = 0.75 + Math.sin(t * 3 + o.x) * 0.12;
-  TT.art.circle(ctx, o.x, o.y - h / 2 + 8, 40 * glow, 'rgba(255,209,102,0.4)', null);
-  TT.art.circle(ctx, o.x, o.y - h / 2 + 8, 24, o.c, TT.INK);
-  TT.art.poly(ctx, [[o.x - 30, o.y - h / 2 - 8], [o.x, o.y - h / 2 - 34], [o.x + 30, o.y - h / 2 - 8]], TT.INK, TT.INK);
+// Harbor lamp, hero flag and hero clock: the three slots that ride on
+// or beside the giant subject, so the eye lands on them first.
+TT.drawLamp = function (c, p, scene, side) {
+  var pal = scene.pal;
+  var fx = TT.varFx(TT.kindOf(scene, side, 'lamp'));
+  var lx = p.x + (0.23 + fx.dx) * p.w, topY = p.y + 0.40 * p.h, groundY = p.y + 0.92 * p.h;
+  c.strokeStyle = pal.ink; c.lineWidth = 7; c.lineCap = 'round';
+  c.beginPath(); c.moveTo(lx, groundY); c.lineTo(lx, topY + 30); c.stroke();
+  if (!fx.skip) {
+    var lr = 0.034 * p.w * fx.scale, ly = p.y + 0.47 * p.h;
+    if (!fx.dark) {
+      var g = c.createRadialGradient(lx, ly, 4, lx, ly, lr * 3.2);
+      g.addColorStop(0, 'rgba(255,210,60,0.55)');
+      g.addColorStop(1, 'rgba(255,210,60,0)');
+      c.fillStyle = g; TT.circle(c, lx, ly, lr * 3.2, true);
+    }
+    c.fillStyle = fx.swap ? '#4cc9f0' : (fx.dark ? '#5a6b7a' : '#ffd23c');
+    c.strokeStyle = pal.ink; c.lineWidth = 4;
+    TT.circle(c, lx, ly, lr, true); TT.circle(c, lx, ly, lr, false);
+    c.fillStyle = pal.roof;
+    c.beginPath();
+    c.moveTo(lx - lr * 1.3, ly - lr * 0.8); c.lineTo(lx, ly - lr * 1.9); c.lineTo(lx + lr * 1.3, ly - lr * 0.8);
+    c.closePath(); c.fill(); c.stroke();
+    if (fx.symbol) TT.text(c, '!', lx, ly + 1, 26, pal.ink);
+    if (fx.extra) { c.fillStyle = '#ffd23c'; TT.circle(c, lx + lr * 2.2, ly + lr, lr * 0.6, true); }
+  }
 };
-TT.drawBell = function (ctx, o, t) {
-  var w = o.w, h = o.h, swing = Math.sin(t * 1.8) * 0.06;
-  ctx.strokeStyle = '#7a4a21'; ctx.lineWidth = 9; ctx.lineCap = 'round';
-  ctx.beginPath(); ctx.moveTo(o.x - w * 0.62, o.y + h / 2); ctx.lineTo(o.x - w * 0.62, o.y - h / 2); ctx.stroke();
-  ctx.beginPath(); ctx.moveTo(o.x + w * 0.62, o.y + h / 2); ctx.lineTo(o.x + w * 0.62, o.y - h / 2); ctx.stroke();
-  ctx.beginPath(); ctx.moveTo(o.x - w * 0.72, o.y - h / 2); ctx.lineTo(o.x + w * 0.72, o.y - h / 2); ctx.stroke();
-  ctx.save();
-  ctx.translate(o.x, o.y - h / 2 + 6);
-  ctx.rotate(swing);
-  ctx.fillStyle = o.c; ctx.strokeStyle = TT.INK; ctx.lineWidth = 5;
-  ctx.beginPath();
-  ctx.moveTo(-w * 0.16, 0);
-  ctx.quadraticCurveTo(-w * 0.42, h * 0.3, -w * 0.46, h * 0.62);
-  ctx.lineTo(w * 0.46, h * 0.62);
-  ctx.quadraticCurveTo(w * 0.42, h * 0.3, w * 0.16, 0);
-  ctx.closePath(); ctx.fill(); ctx.stroke();
-  ctx.fillRect(-w * 0.5, h * 0.6, w, 14); ctx.strokeRect(-w * 0.5, h * 0.6, w, 14);
-  TT.art.circle(ctx, 0, h * 0.8, 12, TT.INK, null);
-  ctx.restore();
-};
-TT.drawSign = function (ctx, o) {
-  var w = o.w, h = o.h, dir = o.flip ? -1 : 1;
-  ctx.strokeStyle = '#7a4a21'; ctx.lineWidth = 9; ctx.lineCap = 'round';
-  ctx.beginPath(); ctx.moveTo(o.x, o.y + h / 2); ctx.lineTo(o.x, o.y - h / 2); ctx.stroke();
-  ctx.fillStyle = o.c; ctx.strokeStyle = TT.INK; ctx.lineWidth = 5;
-  var bw = w * 1.25, bh = 52;
-  var bx = dir > 0 ? o.x - 14 : o.x - bw + 14;
-  TT.art.rr(ctx, bx, o.y - h / 2, bw, bh, 10); ctx.fill(); ctx.stroke();
-  TT.art.poly(ctx, [
-    [bx + (dir > 0 ? bw : 0), o.y - h / 2],
-    [bx + (dir > 0 ? bw + 26 : -26), o.y - h / 2 + bh / 2],
-    [bx + (dir > 0 ? bw : 0), o.y - h / 2 + bh]
-  ], o.c, TT.INK);
-  TT.art.text(ctx, o.text || 'PIER', bx + bw / 2, o.y - h / 2 + bh / 2 + 1, 32, '#ffffff');
-  ctx.fillStyle = '#fff7e6';
-  TT.art.rr(ctx, o.x - 44, o.y - 6, 88, 40, 8); ctx.fill(); ctx.stroke();
-  TT.art.text(ctx, dir > 0 ? '->' : '<-', o.x, o.y + 15, 30, TT.INK);
+TT.drawFlagAndClock = function (c, p, scene, side) {
+  var pal = scene.pal;
+  // flag on the hero's peak
+  var fx = TT.varFx(TT.kindOf(scene, side, 'flag'));
+  var fxX = p.x + 0.50 * p.w, fy = p.y + 0.07 * p.h;
+  c.strokeStyle = pal.ink; c.lineWidth = 5; c.lineCap = 'round';
+  c.beginPath(); c.moveTo(fxX, fy + 44); c.lineTo(fxX, fy - 26); c.stroke();
+  if (!fx.skip) {
+    var fw = 0.085 * p.w * fx.scale, fh = 34 * fx.scale;
+    c.fillStyle = fx.swap ? '#2a9d8f' : pal.accent;
+    c.strokeStyle = pal.ink; c.lineWidth = 3.5;
+    c.beginPath();
+    c.moveTo(fxX, fy - 26);
+    c.lineTo(fxX + fw * fx.flip, fy - 26 + fh * 0.32);
+    c.lineTo(fxX, fy - 26 + fh);
+    c.closePath(); c.fill(); c.stroke();
+    if (fx.symbol) TT.text(c, '*', fxX + fw * 0.3 * fx.flip, fy - 26 + fh * 0.36, 22, '#ffffff');
+    if (fx.extra) TT.text(c, '*', fxX - fw * 0.5, fy, 26, '#ffd23c');
+  }
+  // clock / rose window at the hero's heart
+  fx = TT.varFx(TT.kindOf(scene, side, 'clock'));
+  if (!fx.skip) {
+    var cx = p.x + (0.50 + fx.dx) * p.w, cy = p.y + 0.36 * p.h, cr = 0.052 * p.w * fx.scale;
+    c.fillStyle = fx.dark ? '#33566e' : '#ffffff';
+    c.strokeStyle = pal.ink; c.lineWidth = 6;
+    TT.circle(c, cx, cy, cr, true); TT.circle(c, cx, cy, cr, false);
+    c.strokeStyle = fx.swap ? '#8e44ad' : pal.accent; c.lineWidth = 6; c.lineCap = 'round';
+    var hAng = fx.flip > 0 ? -0.6 : 2.2, mAng = fx.symbol ? 2.8 : 0.9;
+    c.beginPath();
+    c.moveTo(cx, cy); c.lineTo(cx + Math.cos(hAng) * cr * 0.55, cy + Math.sin(hAng) * cr * 0.55);
+    c.moveTo(cx, cy); c.lineTo(cx + Math.cos(mAng) * cr * 0.82, cy + Math.sin(mAng) * cr * 0.82);
+    c.stroke();
+    c.fillStyle = pal.ink; TT.circle(c, cx, cy, 5, true);
+    if (fx.extra) TT.text(c, '12', cx, cy - cr - 14, 22, pal.ink);
+  }
 };
