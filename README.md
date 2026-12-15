@@ -1,4 +1,4 @@
-# TWO TIDES, ONE LIE: every wrong tap floods a street — bank the clue or drown the clock. 36 scenes, 288 differences, 12 tools, 9 districts
+# TWO TIDES, ONE LIE: every wrong tap floods a street — bank the clue or drown the clock. 36 scenes, 288 differences, 12 tools, 48 curios
 
 [![bounty](https://make.fun/badge/best-spot-the-difference-game-20261215-0400.svg)](https://make.fun/bounty/best-spot-the-difference-game-20261215-0400)
 [![rank](https://make.fun/badge/best-spot-the-difference-game-20261215-0400/xiaoxi68ui/makefun-two-tides-one-lie/rank.svg)](https://make.fun/bounty/best-spot-the-difference-game-20261215-0400)
@@ -7,78 +7,71 @@
 Entry for the make.fun bounty **"Make the best spot the difference game"**:
 <https://make.fun/bounty/best-spot-the-difference-game-20261215-0400>
 
-A spot-the-difference game where the harbor fights back. Two near-identical
-panels — THEN vs NOW — hide 8 differences. Every wrong tap floods one of six
-streets, the tide clock floods more, and flooded differences hide underwater
-where you cannot tap them. Water reflections lie: they differ between panels
-but are not differences, and tapping one steals a clue. Each find earns a
-clue token. Spend clues on 12 tide-fighting tools, or bank them for score and
-stars. Bank the clue, or drown the clock.
+Spot the difference where the harbor fights back. Two big pictures — THEN
+vs NOW — hide 8 lies around one giant subject: a lighthouse, a moon bell,
+a ferris wheel, a whale. **Every wrong tap floods one of six streets**,
+and the water rises in both pictures where you can watch it. Three decoy
+reflections shimmer in the flood and lie about being differences. Every
+find pays one clue: spend clues on 12 tide-fighting tools, or **bank them
+for time and points**. Bank the clue, or drown the clock.
 
 ## How to play
 
-- Find all **8 differences** before time runs out or the tide takes street 6.
-- Tap either panel with mouse/touch, or move the ring cursor with arrow keys,
-  switch panels with `Tab`, and tap with `Enter`.
-- Wrong tap = tide rises one street. The tide clock also floods a street on
-  a timer that gets faster in later districts.
-- Flooded differences cannot be tapped. Drain the tide or wear Dry Boots.
-- 3 reflection decoys per scene differ but are lies: tapping one costs a clue
-  (or 5 seconds when broke) and breaks your combo, but never floods.
-- Fast chains build combo; low-street finds pay elevation and rescue bonuses.
-- Keys: `1`-`9`, `0`, `Q`, `W` tools · `H` help · `M` mute · `P` pause · `R` retry.
+- Find all **8 differences** in 90 seconds, before the tide floods street 6.
+- Tap either picture with the mouse, or drive the red cursor with arrow
+  keys and tap with `Enter`. Found lies ring gold and number up 1–8.
+- Wrong tap = tide rises one street. Decoy reflections count as wrong.
+- Keys `1`–`9`, `0`, `Q`, `W` fire the 12 tools; `B` banks clues
+  (+4 seconds and +25 points each); `H` help, `P` pause, `M` mute,
+  `Esc` campaign map.
 
 ## Content
 
-- **36 scenes** — 9 districts x 4 times of day, each with its own palette,
-  deterministic seeded layout, and identical replay.
-- **288 differences** — exactly 8 per scene, covering all 8 kinds in every
-  scene: missing, extra, recolor, moved, flipped, resized, sign/flag change,
-  and count change.
-- **12 tools** — Drain Pump, Freeze Tide, Sandbag, Hint Lantern, Mirror
-  Check, Second Look, Clock Wind, Clue Magnet, Tide Chart, Dry Boots, Bell
-  Toll, and the Bank Vault.
-- **48 harbor curios** — 36 scene curios, 9 district-perfect curios, and 3
-  legend curios, tracked in the codex with x/48 progress.
-- Campaign map with stars and locks, ledger settlement after every scene,
-  procedural canvas art and WebAudio sound. No libraries, no network.
-- Progress saves to `localStorage`; forged or corrupt saves are sanitised
-  (clamped, deduped, unlocks capped at proven progress).
+- **36 scenes** — 9 districts x 4 stops, each district built around one
+  giant hero subject with its own palette, seeded and deterministic.
+- **288 differences** — exactly 8 per scene, one of each kind every time:
+  missing, colour, count, flipped, lit, size, moved, symbol.
+- **12 tools** — Hint, Freeze, Drain, Sandbag, Lantern, Compass, Bell,
+  Net, Anchor, Spyglass, Chart and the 2nd Bell, all paid in clues.
+- **48 harbor curios** — one per scene plus twelve for perfect dry
+  finishes, tracked in the codex; campaign map with stars and locks;
+  a ledger of stars, curios and tool prices.
+- Procedural canvas art and WebAudio sound. No libraries, no network,
+  progress in `localStorage` with forged-save sanitising.
 
 ## Run it
 
-Open `game/index.html` in any browser (works from `file://`), or serve the
-folder: `python3 -m http.server` then visit `/game/`.
-Screenshot presets: `game/index.html?shot=cover|night|map|ledger`.
+Open `game/index.html` in any desktop browser (works from `file://`).
+Screenshot presets pose real game states:
+`game/index.html?shot=cover|night|map|ledger`.
 
 ## Tests
 
 ```sh
-node tests/36-scenes-288-differences.test.mjs
-node tests/tide-tools-and-save-regressions.test.mjs
+node --test tests/*.test.mjs
 ```
 
-They verify all 36 scenes x 8 tappable in-bounds differences (288 total),
-decoys never masking a difference, deterministic regeneration, full simulated
-playthroughs, wrong-tap flooding, every tool, win/lose, and save sanitising.
+They prove 36 scenes x 8 tappable differences (288), deterministic
+seeding, every tool's effect and clue cost, six-street flooding, decoy
+traps, banking, clock loss, star/curio/unlock awards, forged-save
+clamping, and the layout rule that the twin pictures own 65%+ of the frame.
 
 ## Source map
 
 | Area | Files |
 | --- | --- |
-| `game/js/core/` | Seeded RNG + clamp, boot + frame loop + screenshot presets |
-| `game/js/data/` | 9 districts / 36 scene names, 12 tools clue economy, 48 curios codex |
-| `game/js/world/` | Harbor object slots, 8 difference kinds, 3 decoy reflections, seeded scene generator |
-| `game/js/tide/` | 6-street flooding + tide clock, drain/freeze/sandbag tool effects |
-| `game/js/rules/` | Tap judging (found/miss/decoy/flooded), combo + elevation score, win/lose stars + unlocks |
-| `game/js/art/` | Sky/sun/clouds/gulls, houses, boats, market stalls, lamps/bells/signs, cats/crabs, flood water, twin panels |
-| `game/js/ui/` | HUD countdown + FOUND counter, center 5-LEFT badge with tide ring, 12-tool belt, campaign map, codex grid, ledger settlement, help/pause |
-| `game/js/fx/` | Found rings + miss X + particles, floating score + signal banner |
+| `game/js/core/` | Seeded RNG + layout constants, boot + frame loop + screenshot presets |
+| `game/js/data/` | 9 districts / 36 scenes, 12-tool clue economy, 48 curios |
+| `game/js/world/` | Big tappable slots, 8 difference kinds, 3 decoy reflections, seeded generator |
+| `game/js/tide/` | 6-street flooding, drain/freeze/sandbag tool effects + banking |
+| `game/js/rules/` | Tap judging, combo clock, win/lose stars and unlocks |
+| `game/js/art/` | Sky/sun/moon, houses, boat, street furniture, lamp/flag/clock, cat, flood, twin panels + 9 heroes |
+| `game/js/ui/` | Signal row + numeric strip, centre tide gauge, 12-tool belt, map, codex, ledger, help/pause/result |
+| `game/js/fx/` | Numbered gold found rings, miss X, particles, message pill |
 | `game/js/audio/` | Procedural WebAudio chimes and splashes |
 | `game/js/input/` | Mouse tap either panel, keyboard cursor + tool keys |
-| `game/js/state/` | Save sanitising for forged progress, game state + screen router |
-| `game/styles/` | Cream poster layout, big signal type, tool-belt and panels |
-| `tests/` | Script loader harness, 288-difference proof, tide/tools/save regressions |
+| `game/js/state/` | Forged-save sanitising, game state + screen router |
+| `tests/` | Script loader, 288-difference proof, tide/tools/save regressions |
 
 ## License
 
