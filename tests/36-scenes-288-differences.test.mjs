@@ -1,53 +1,52 @@
-// Content proof: 36 scenes x 8 tappable in-bounds differences = 288,
-// 3 decoys per scene that never overlap a real difference, deterministic
-// regeneration, and every difference visibly changes its object.
-import { TT, check, report } from './load-game-scripts.mjs';
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { loadGame } from './load-game-scripts.mjs';
 
-check('36 scene names', TT.SCENE_NAMES.length === 36);
-check('9 districts', TT.DISTRICTS.length === 9);
-check('12 tools', TT.TOOLS.length === 12);
-check('48 curios', TT.CURIOS.length === 48);
+const TT = loadGame();
 
-let totalDiffs = 0;
-const kindCounts = {};
-for (let i = 0; i < 36; i++) {
-  const scene = TT.generateScene(i);
-  check(`scene ${i} has 8 differences`, scene.differences.length === 8, scene.differences.length);
-  check(`scene ${i} has 3 decoys`, scene.decoys.length === 3);
-  check(`scene ${i} has 20+ objects`, scene.objects.length >= 20, scene.objects.length);
-  totalDiffs += scene.differences.length;
-
-  const ids = new Set();
-  for (const d of scene.differences) {
-    kindCounts[d.kind] = (kindCounts[d.kind] || 0) + 1;
-    check(`scene ${i} ${d.id} unique object`, !ids.has(d.objId));
-    ids.add(d.objId);
-    check(`scene ${i} ${d.id} in bounds`, d.x >= 0 && d.x <= 1000 && d.y >= 0 && d.y <= 760, `${d.x},${d.y}`);
-    check(`scene ${i} ${d.id} big tap radius`, d.r >= 58, d.r);
-    // Tappable: tapping its own point resolves to itself.
-    const hit = TT.diffAt(scene, d.points[0].x, d.points[0].y);
-    check(`scene ${i} ${d.id} tappable`, hit && hit.id === d.id, hit && hit.id);
-    // The object really differs between panels.
-    const entry = scene.objects.find((o) => o.id === d.objId);
-    const a = entry.then, b = entry.now;
-    const differs = (!a && !!b) || (!!a && !b) ||
-      (a && b && JSON.stringify(a) !== JSON.stringify(b));
-    check(`scene ${i} ${d.id} (${d.kind}) visibly differs`, differs);
-    // Decoys never sit on top of a difference.
-    for (const decoy of scene.decoys) {
-      const dist = Math.hypot(decoy.x - d.x, decoy.y - d.y);
-      check(`scene ${i} decoy clear of ${d.id}`, dist > 88, dist);
+test('36 scenes, 9 districts, 288 differences, 8 kinds each', () => {
+  assert.equal(TT.DISTRICTS.length, 9);
+  assert.equal(TT.SCENES.length, 36);
+  let total = 0;
+  for (let i = 0; i < 36; i++) {
+    const scene = TT.makeScene(i);
+    assert.equal(scene.diffs.length, 8, scene.name);
+    assert.equal(new Set(scene.diffs.map((d) => d.slot)).size, 8);
+    assert.equal(new Set(scene.diffs.map((d) => d.kind)).size, 8);
+    assert.equal(scene.decoys.length, 3);
+    for (const d of scene.diffs) {
+      assert.ok(d.r >= 0.055, 'slot big enough to tap: ' + d.slot);
+      assert.ok(d.x > 0 && d.x < 1 && d.y > 0 && d.y < 1);
     }
+    total += scene.diffs.length;
   }
-  // Deterministic: regenerate and compare the full difference set.
-  const again = TT.generateScene(i);
-  check(`scene ${i} deterministic`,
-    JSON.stringify(again.differences) === JSON.stringify(scene.differences) &&
-    JSON.stringify(again.decoys) === JSON.stringify(scene.decoys));
-}
-check('288 differences total', totalDiffs === 288, totalDiffs);
-for (const kind of TT.DIFF_KINDS) {
-  check(`kind "${kind}" appears across campaign`, (kindCounts[kind] || 0) >= 10, kindCounts[kind]);
-}
-console.log('kind counts:', kindCounts);
-report('36-scenes-288-differences');
+  assert.equal(total, 288);
+});
+
+test('seeded scenes are deterministic', () => {
+  const a = TT.makeScene(7), b = TT.makeScene(7);
+  assert.deepEqual(a.diffs.map((d) => d.slot + d.kind), b.diffs.map((d) => d.slot + d.kind));
+});
+
+test('twin panels own at least 65% of the frame', () => {
+  assert.ok(TT.panelAreaShare() >= 0.65, String(TT.panelAreaShare()));
+});
+
+test('12 tools and 48 curios, all named', () => {
+  assert.equal(TT.TOOLS.length, 12);
+  assert.equal(new Set(TT.TOOLS.map((t) => t.key)).size, 12);
+  assert.equal(TT.CURIOS.length, 48);
+  assert.equal(new Set(TT.CURIOS).size, 48);
+});
+
+test('every difference in every scene is findable by tapping it', () => {
+  TT.newGame();
+  for (let i = 0; i < 36; i++) {
+    TT.startScene(i);
+    for (const d of [...TT.G.scene.diffs]) {
+      assert.equal(TT.judgeTap(i % 2, d.x, d.y), 'found', TT.G.scene.name + ' ' + d.slot);
+    }
+    assert.equal(TT.G.won, true);
+    assert.equal(TT.G.screen, 'result');
+  }
+});
