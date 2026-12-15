@@ -74,10 +74,10 @@ TT.drawToolBelt = function (ctx, run) {
     ctx.strokeStyle = armed ? '#e63946' : TT.INK;
     ctx.lineWidth = armed ? 5 : 3; ctx.stroke();
     ctx.globalAlpha = spent || !afford ? 0.45 : 1;
-    TT.drawToolIcon(ctx, tool.icon, x + w / 2, y + 24, TT.INK);
-    TT.art.text(ctx, tool.name, x + w / 2, y + 52, tool.name.length > 7 ? 16 : 18, TT.INK);
+    TT.drawToolIcon(ctx, tool.icon, x + w / 2, y + 19, TT.INK);
+    TT.art.text(ctx, tool.name, x + w / 2, y + 43, tool.name.length > 7 ? 15 : 17, TT.INK);
     var costText = tool.cost === 0 ? 'FREE' : tool.cost + (tool.cost === 1 ? ' CLUE' : ' CLUES');
-    TT.art.text(ctx, costText + ' [' + tool.key + ']', x + w / 2, y + 72, 14, '#0e7c86');
+    TT.art.text(ctx, costText + ' [' + tool.key + ']', x + w / 2, y + 58, 13, '#0e7c86');
     ctx.globalAlpha = 1;
     if (tool.uses > 1 && tool.id !== 'bank') {
       TT.art.text(ctx, 'x' + (tool.uses - used), x + w - 16, y + 14, 15, '#e63946');
