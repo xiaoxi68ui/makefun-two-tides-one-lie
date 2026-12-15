@@ -49,7 +49,7 @@ stars. Bank the clue, or drown the clock.
 
 Open `game/index.html` in any browser (works from `file://`), or serve the
 folder: `python3 -m http.server` then visit `/game/`.
-Screenshot presets: `game/index.html?shot=cover|map|codex|ledger`.
+Screenshot presets: `game/index.html?shot=cover|night|map|ledger`.
 
 ## Tests
 
@@ -72,7 +72,7 @@ playthroughs, wrong-tap flooding, every tool, win/lose, and save sanitising.
 | `game/js/tide/` | 6-street flooding + tide clock, drain/freeze/sandbag tool effects |
 | `game/js/rules/` | Tap judging (found/miss/decoy/flooded), combo + elevation score, win/lose stars + unlocks |
 | `game/js/art/` | Sky/sun/clouds/gulls, houses, boats, market stalls, lamps/bells/signs, cats/crabs, flood water, twin panels |
-| `game/js/ui/` | HUD countdown + LEFT counter, 12-tool belt, campaign map, codex grid, ledger settlement, help/pause |
+| `game/js/ui/` | HUD countdown + FOUND counter, center 5-LEFT badge with tide ring, 12-tool belt, campaign map, codex grid, ledger settlement, help/pause |
 | `game/js/fx/` | Found rings + miss X + particles, floating score + signal banner |
 | `game/js/audio/` | Procedural WebAudio chimes and splashes |
 | `game/js/input/` | Mouse tap either panel, keyboard cursor + tool keys |
