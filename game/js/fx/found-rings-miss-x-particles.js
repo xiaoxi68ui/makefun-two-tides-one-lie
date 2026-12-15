@@ -1,83 +1,75 @@
-// Panel marks: found rings on BOTH panels, miss X stamps, hint pulse,
-// tide-chart street counts, keyboard cursor, and burst particles.
-TT.drawPanelMarks = function (ctx, run, panel, t) {
-  run.scene.differences.forEach(function (d) {
-    if (TT.isFound(run, d.id)) {
-      d.points.forEach(function (pt) {
-        ctx.strokeStyle = '#06d6a0'; ctx.lineWidth = 11;
-        ctx.beginPath(); ctx.arc(pt.x, pt.y, d.r * 0.82, 0, Math.PI * 2); ctx.stroke();
-        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 4;
-        ctx.beginPath(); ctx.arc(pt.x, pt.y, d.r * 0.82, 0, Math.PI * 2); ctx.stroke();
-        ctx.strokeStyle = '#06d6a0'; ctx.lineWidth = 13; ctx.lineCap = 'round';
-        ctx.beginPath();
-        ctx.moveTo(pt.x - 26, pt.y + 2);
-        ctx.lineTo(pt.x - 7, pt.y + 24);
-        ctx.lineTo(pt.x + 30, pt.y - 26);
-        ctx.stroke();
-      });
-    }
-    if (run.hintId === d.id && run.hintT > 0) {
-      var pulse = d.r * (0.9 + Math.sin(t * 7) * 0.16);
-      ctx.strokeStyle = '#ffb703'; ctx.lineWidth = 12;
-      ctx.setLineDash([22, 14]);
-      d.points.forEach(function (pt) {
-        ctx.beginPath(); ctx.arc(pt.x, pt.y, pulse, 0, Math.PI * 2); ctx.stroke();
-      });
-      ctx.setLineDash([]);
+// Found rings: fat gold circle + numbered badge on BOTH panels, so
+// progress is countable from across the room. Misses leave a red X
+// that fades; finds burst gold sparks.
+TT.missMarks = [];
+TT.drawFoundRings = function (c, p, scene, side) {
+  var G = TT.G;
+  scene.diffs.forEach(function (d) {
+    var x = p.x + d.x * p.w, y = p.y + d.y * p.h, r = d.r * p.w * 0.92;
+    if (d.found) {
+      c.strokeStyle = '#ffb703'; c.lineWidth = 8;
+      TT.circle(c, x, y, r, false);
+      c.strokeStyle = '#22303c'; c.lineWidth = 2.5;
+      TT.circle(c, x, y, r + 5, false);
+      // numbered badge at the ring's top-left
+      var bx = x - r * 0.72, by = y - r * 0.72;
+      c.fillStyle = '#ffb703'; TT.circle(c, bx, by, 19, true);
+      c.strokeStyle = '#22303c'; c.lineWidth = 3.5; TT.circle(c, bx, by, 19, false);
+      TT.text(c, String(d.order), bx, by + 1, 24, '#22303c');
+    } else if (G.hintSlot === d.slot && G.now < G.hintUntil) {
+      var pulse = r * (1 + 0.18 * Math.sin(G.now * 9));
+      c.strokeStyle = '#e63946'; c.lineWidth = 6;
+      c.setLineDash([12, 9]);
+      TT.circle(c, x, y, pulse, false);
+      c.setLineDash([]);
     }
   });
-  run.misses.forEach(function (m) {
-    if (m.panel !== panel) return;
-    ctx.strokeStyle = '#e63946'; ctx.lineWidth = 15; ctx.lineCap = 'round';
-    ctx.beginPath();
-    ctx.moveTo(m.x - 30, m.y - 30); ctx.lineTo(m.x + 30, m.y + 30);
-    ctx.moveTo(m.x + 30, m.y - 30); ctx.lineTo(m.x - 30, m.y + 30);
-    ctx.stroke();
-  });
-  if (run.chartT > 0) {
-    var counts = TT.remainingByStreet(run);
-    for (var s = 0; s < 6; s++) {
-      var y = TT.PH - (s + 0.5) * (TT.PH / 6);
-      ctx.fillStyle = counts[s] > 0 ? '#ffb703' : 'rgba(255,247,230,0.7)';
-      TT.art.rr(ctx, TT.PW - 118, y - 26, 106, 52, 12); ctx.fill();
-      ctx.strokeStyle = TT.INK; ctx.lineWidth = 4; ctx.stroke();
-      TT.art.text(ctx, counts[s] + ' LEFT', TT.PW - 65, y + 1, 30, TT.INK);
-    }
-  }
-  var cur = TT.ui.cursor;
-  if (cur.visible && cur.panel === panel && TT.ui.screen === 'play' && !run.over) {
-    ctx.strokeStyle = '#ff5a4e'; ctx.lineWidth = 7;
-    ctx.beginPath(); ctx.arc(cur.x, cur.y, 42, 0, Math.PI * 2); ctx.stroke();
-    ctx.beginPath();
-    ctx.moveTo(cur.x - 58, cur.y); ctx.lineTo(cur.x - 20, cur.y);
-    ctx.moveTo(cur.x + 20, cur.y); ctx.lineTo(cur.x + 58, cur.y);
-    ctx.moveTo(cur.x, cur.y - 58); ctx.lineTo(cur.x, cur.y - 20);
-    ctx.moveTo(cur.x, cur.y + 20); ctx.lineTo(cur.x, cur.y + 58);
-    ctx.stroke();
-  }
 };
-TT.burst = function (panel, x, y, color) {
-  var c = TT.panelToCanvas(panel, x, y);
-  for (var i = 0; i < 22; i++) {
-    var a = Math.random() * Math.PI * 2, sp = 60 + Math.random() * 190;
-    TT.ui.fx.push({ x: c.x, y: c.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 70,
-                    life: 0.75, max: 0.75, color: color, r: 4 + Math.random() * 6 });
-  }
+TT.missMark = function (panel, nx, ny) {
+  TT.missMarks.push({ panel: panel, x: nx, y: ny, until: TT.G.now + 1.1 });
+  if (TT.missMarks.length > 12) TT.missMarks.shift();
+};
+TT.drawMissMarks = function (c, p, side) {
+  TT.missMarks = TT.missMarks.filter(function (m) { return TT.G.now < m.until; });
+  TT.missMarks.forEach(function (m) {
+    if (m.panel !== side) return;
+    var x = p.x + m.x * p.w, y = p.y + m.y * p.h, s = 22;
+    c.strokeStyle = '#e63946'; c.lineWidth = 8; c.lineCap = 'round';
+    c.beginPath();
+    c.moveTo(x - s, y - s); c.lineTo(x + s, y + s);
+    c.moveTo(x + s, y - s); c.lineTo(x - s, y + s);
+    c.stroke();
+  });
+};
+TT.burst = function (diff) {
+  TT.PANELS.forEach(function (p) {
+    for (var i = 0; i < 14; i++) {
+      var a = Math.random() * TT.TAU, v = 60 + Math.random() * 150;
+      TT.particles.push({
+        x: p.x + diff.x * p.w, y: p.y + diff.y * p.h,
+        vx: Math.cos(a) * v, vy: Math.sin(a) * v - 60,
+        life: 0.7, color: i % 3 ? '#ffb703' : '#ffffff'
+      });
+    }
+  });
+  TT.floaters.push({ text: '+1 CLUE', x: TT.W / 2, y: 120, until: TT.G.now + 1.2 });
 };
 TT.tickFx = function (dt) {
-  TT.ui.fx = TT.ui.fx.filter(function (f) {
-    f.life -= dt; f.x += f.vx * dt; f.y += f.vy * dt; f.vy += 420 * dt;
-    return f.life > 0;
+  TT.particles = TT.particles.filter(function (pt) {
+    pt.life -= dt; pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.vy += 320 * dt;
+    return pt.life > 0;
   });
-  TT.ui.floaters = TT.ui.floaters.filter(function (f) {
-    f.life -= dt; f.y -= 44 * dt;
-    return f.life > 0;
-  });
+  TT.floaters = TT.floaters.filter(function (f) { return TT.G.now < f.until; });
 };
-TT.drawFx = function (ctx) {
-  TT.ui.fx.forEach(function (f) {
-    ctx.globalAlpha = Math.max(0, f.life / f.max);
-    TT.art.circle(ctx, f.x, f.y, f.r, f.color, null);
+TT.drawFx = function (c) {
+  TT.particles.forEach(function (pt) {
+    c.globalAlpha = Math.max(0, pt.life / 0.7);
+    c.fillStyle = pt.color;
+    TT.circle(c, pt.x, pt.y, 5, true);
   });
-  ctx.globalAlpha = 1;
+  c.globalAlpha = 1;
+  TT.floaters.forEach(function (f) {
+    TT.pill(c, f.x, f.y, 150, 40, '#22303c');
+    TT.text(c, f.text, f.x, f.y + 1, 24, '#ffd23c');
+  });
 };
