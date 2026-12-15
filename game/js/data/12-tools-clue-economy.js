@@ -1,25 +1,23 @@
-// 12 tools bought with clue tokens. Every found difference earns 1 clue;
-// spend clues to fight the tide, or bank them for score and stars.
+// The clue economy is the dilemma: every difference you find pays one
+// clue. Spend clues on tools to survive the tide, or bank them for
+// time and score. You cannot do both with the same clue.
 TT.TOOLS = [
-  { id: 'drain',   name: 'DRAIN',    full: 'Drain Pump',   key: '1', cost: 2, uses: 2, icon: 'pump',   desc: 'Tide drops 2 streets' },
-  { id: 'freeze',  name: 'FREEZE',   full: 'Freeze Tide',  key: '2', cost: 1, uses: 2, icon: 'snow',   desc: 'Tide clock stops 15s' },
-  { id: 'sandbag', name: 'SANDBAG',  full: 'Sandbag',      key: '3', cost: 1, uses: 3, icon: 'bag',    desc: 'Blocks the next flood' },
-  { id: 'hint',    name: 'HINT',     full: 'Hint Lantern', key: '4', cost: 2, uses: 3, icon: 'lamp',   desc: 'Pulses one difference' },
-  { id: 'mirror',  name: 'MIRROR',   full: 'Mirror Check', key: '5', cost: 1, uses: 2, icon: 'mirror', desc: 'Marks lying reflections' },
-  { id: 'second',  name: '2ND LOOK', full: 'Second Look',  key: '6', cost: 3, uses: 1, icon: 'eye',    desc: 'Auto-finds one difference' },
-  { id: 'clock',   name: '+TIME',    full: 'Clock Wind',   key: '7', cost: 2, uses: 2, icon: 'clock',  desc: 'Adds 20 seconds' },
-  { id: 'magnet',  name: 'MAGNET',   full: 'Clue Magnet',  key: '8', cost: 1, uses: 1, icon: 'magnet', desc: 'Next 3 finds earn +1 clue' },
-  { id: 'chart',   name: 'CHART',    full: 'Tide Chart',   key: '9', cost: 1, uses: 2, icon: 'chart',  desc: 'Shows left per street' },
-  { id: 'boots',   name: 'BOOTS',    full: 'Dry Boots',    key: '0', cost: 2, uses: 1, icon: 'boot',   desc: 'Tap flooded spots 12s, miss is free' },
-  { id: 'bell',    name: 'BELL',     full: 'Bell Toll',    key: 'Q', cost: 3, uses: 1, icon: 'bell',   desc: 'Freeze 15s + hint together' },
-  { id: 'bank',    name: 'BANK',     full: 'Bank Vault',   key: 'W', cost: 0, uses: 9, icon: 'vault',  desc: 'Bank all clues: +50 score each' }
+  { id: 'hint',     name: 'Hint',   icon: '?',  key: '1', cost: 1, desc: 'Pulse a ring on one unfound lie' },
+  { id: 'freeze',   name: 'Freeze',      icon: '*',  key: '2', cost: 1, desc: 'Stop the clock for 10 seconds' },
+  { id: 'drain',    name: 'Drain',       icon: 'v',  key: '3', cost: 2, desc: 'Drop the tide by one street' },
+  { id: 'sandbag',  name: 'Sandbag',     icon: '#',  key: '4', cost: 1, desc: 'Block the next flood completely' },
+  { id: 'lantern',  name: 'Lantern',     icon: 'o',  key: '5', cost: 1, desc: 'Expose the 3 decoy reflections' },
+  { id: 'compass',  name: 'Compass',     icon: '+',  key: '6', cost: 2, desc: 'Name the half hiding most lies' },
+  { id: 'bell',     name: 'Bell', icon: 'B',  key: '7', cost: 1, desc: 'Ring for +8 seconds' },
+  { id: 'net',      name: 'Net',   icon: 'x',  key: '8', cost: 1, desc: 'A miss no longer breaks combo' },
+  { id: 'anchor',   name: 'Anchor',      icon: 'A',  key: '9', cost: 2, desc: 'Tide cannot rise for 20 seconds' },
+  { id: 'spyglass', name: 'Spyglass',    icon: 'O',  key: '0', cost: 1, desc: 'Bigger tap radius for 12 seconds' },
+  { id: 'chart',    name: 'Chart',  icon: '=',  key: 'Q', cost: 2, desc: 'Count lies left in each half' },
+  { id: 'second',   name: '2nd Bell', icon: '!',  key: 'W', cost: 3, desc: 'The bell finds one lie for you' }
 ];
 TT.toolById = function (id) {
   for (var i = 0; i < TT.TOOLS.length; i++) if (TT.TOOLS[i].id === id) return TT.TOOLS[i];
   return null;
 };
-TT.toolByKey = function (key) {
-  key = String(key).toUpperCase();
-  for (var i = 0; i < TT.TOOLS.length; i++) if (TT.TOOLS[i].key === key) return TT.TOOLS[i];
-  return null;
-};
+TT.BANK_SECONDS_PER_CLUE = 4;
+TT.BANK_POINTS_PER_CLUE = 25;

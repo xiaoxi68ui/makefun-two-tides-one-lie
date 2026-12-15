@@ -1,43 +1,39 @@
-// 9 districts x 4 scenes = 36. Each district owns a poster palette;
-// each scene slot owns a time of day that shifts the sky.
+// 9 districts x 4 scenes = 36 scenes. Each district has ONE giant hero
+// subject (lighthouse, bell, wheel...) that fills its panel, a palette,
+// and four named stops. The hero is the memory point; everything else
+// in the panel is a big, tappable difference slot.
 TT.DISTRICTS = [
-  { name: 'Coral Quay',      sky: '#ffd9a0', sky2: '#ffb877', sea: '#1fa8a0', ground: '#f7e3bd', accent: '#ff5a4e', roofs: ['#ff5a4e', '#ff8a3d', '#e83e6b', '#ffb703'] },
-  { name: 'Teal Market',     sky: '#a8e6d5', sky2: '#6fd3c0', sea: '#0e7c86', ground: '#f2e8c9', accent: '#ff7b54', roofs: ['#0e7c86', '#14b8a6', '#ff7b54', '#f4b942'] },
-  { name: 'Sunny Pier',      sky: '#ffe08a', sky2: '#ffc95e', sea: '#219ebc', ground: '#f9e7b2', accent: '#fb8500', roofs: ['#fb8500', '#ffb703', '#219ebc', '#e63946'] },
-  { name: 'Plum Harbor',     sky: '#e0b8ff', sky2: '#c48dff', sea: '#5e60ce', ground: '#f6e3d4', accent: '#ff5d8f', roofs: ['#7b2cbf', '#ff5d8f', '#5e60ce', '#ff9e00'] },
-  { name: 'Mint Docks',      sky: '#b7f0c8', sky2: '#7fe0a8', sea: '#12836f', ground: '#f4ecd2', accent: '#ef476f', roofs: ['#06d6a0', '#118ab2', '#ef476f', '#ffd166'] },
-  { name: 'Amber Bay',       sky: '#ffc49b', sky2: '#ff9e6b', sea: '#177e89', ground: '#f8e3c0', accent: '#db3a34', roofs: ['#db3a34', '#f46036', '#ffc857', '#177e89'] },
-  { name: 'Rose Marina',     sky: '#ffb3c6', sky2: '#ff8fab', sea: '#2a9d8f', ground: '#f7ead7', accent: '#c9184a', roofs: ['#c9184a', '#ff7096', '#2a9d8f', '#ffb703'] },
-  { name: 'Indigo Wharf',    sky: '#a5c8ff', sky2: '#6ea8fe', sea: '#1d4e89', ground: '#efe6cf', accent: '#ff6b35', roofs: ['#1d4e89', '#3a86ff', '#ff6b35', '#ffbe0b'] },
-  { name: 'Golden Lighthouse', sky: '#ffd166', sky2: '#ffab4a', sea: '#0f7a7a', ground: '#f6e7c1', accent: '#d62828', roofs: ['#d62828', '#f77f00', '#fcbf49', '#0f7a7a'] }
+  { name: 'Golden Lighthouse', hero: 'lighthouse',
+    pal: { sky1: '#ffd98a', sky2: '#ff9e6b', sea: '#1d7f8c', ground: '#8a5a3b', hero: '#fff3d6', accent: '#d63c2f', roof: '#274156', ink: '#22303c' },
+    scenes: ['Golden Lighthouse', 'First Bell Pier', 'Gullmarket Steps', 'Ember Dock'] },
+  { name: 'Indigo Wharf', hero: 'bell', night: true,
+    pal: { sky1: '#2b3a7a', sky2: '#141c44', sea: '#123a5e', ground: '#3a3358', hero: '#e8ddff', accent: '#ffc93c', roof: '#0f1638', ink: '#10142e' },
+    scenes: ['Moon Bell at Indigo Wharf', 'Lantern Row', 'Sleeping Cranes', 'Violet Basin'] },
+  { name: 'Clocktower Quay', hero: 'clock',
+    pal: { sky1: '#bfe8ff', sky2: '#7fc4e8', sea: '#2a7fa8', ground: '#7a6a52', hero: '#fdf6e3', accent: '#c94f30', roof: '#31556e', ink: '#22303c' },
+    scenes: ['Clocktower Quay', 'Minute Hand Market', 'Noon Ferry', 'Pendulum Alley'] },
+  { name: 'Windmill Reach', hero: 'windmill',
+    pal: { sky1: '#ffe9b8', sky2: '#ffb37a', sea: '#3d9db0', ground: '#6f9e57', hero: '#fff8e6', accent: '#e4572e', roof: '#7a4a2b', ink: '#2c3a24' },
+    scenes: ['Windmill Reach', 'Sailcloth Yard', 'Turnip Landing', 'Breeze Chapel'] },
+  { name: 'Ferris Fairground', hero: 'wheel',
+    pal: { sky1: '#ffd1e8', sky2: '#ff9ec4', sea: '#5b8fd6', ground: '#8a6bb8', hero: '#ffffff', accent: '#e83e6b', roof: '#4a3577', ink: '#33224d' },
+    scenes: ['Ferris Fairground', 'Ticket Booth Row', 'Carousel Corner', 'Prize Pier'] },
+  { name: 'Pagoda Harbor', hero: 'pagoda',
+    pal: { sky1: '#cdeffd', sky2: '#8fd0c2', sea: '#1f7a7a', ground: '#5e7a5a', hero: '#fff2df', accent: '#c0392b', roof: '#1f4d4d', ink: '#1e3333' },
+    scenes: ['Pagoda Harbor', 'Tea Lantern Dock', 'Koi Steps', 'Bamboo Ferry'] },
+  { name: 'Whalebone Bay', hero: 'whale',
+    pal: { sky1: '#ffe3c2', sky2: '#f7a56b', sea: '#146b7d', ground: '#97785a', hero: '#7fb6c9', accent: '#e4572e', roof: '#274156', ink: '#22303c' },
+    scenes: ['Whalebone Bay', 'Spoutwatch Rock', 'Rib Arch Landing', 'Amber Shoals'] },
+  { name: 'Cathedral of Tides', hero: 'spire',
+    pal: { sky1: '#e6dcff', sky2: '#a58fd6', sea: '#3a5f9e', ground: '#6b6486', hero: '#f4efff', accent: '#f2b134', roof: '#3d2f63', ink: '#2a2145' },
+    scenes: ['Cathedral of Tides', 'Rose Window Steps', 'Vesper Dock', 'Choir Loft Pier'] },
+  { name: 'Last Light Reef', hero: 'ship',
+    pal: { sky1: '#ffb37a', sky2: '#e4572e', sea: '#0f4c63', ground: '#5e4632', hero: '#ffe8c9', accent: '#ffd23c', roof: '#33241a', ink: '#2b1c12' },
+    scenes: ['Last Light Reef', 'The Lying Tide', 'Six Streets Deep', 'One Lie Remaining'] }
 ];
-TT.TIMES = [
-  { name: 'Dawn',       skyShift: '#ffe9c9', orb: 'sun' },
-  { name: 'Market Noon', skyShift: null,     orb: 'sun' },
-  { name: 'Lantern Dusk', skyShift: '#ffd6ba', orb: 'sun' },
-  { name: 'Moon Bell',  skyShift: '#7f9fd4', orb: 'moon' }
-];
-TT.SCENE_NAMES = [];
-(function () {
-  for (var d = 0; d < 9; d++) {
-    for (var s = 0; s < 4; s++) {
-      TT.SCENE_NAMES.push(TT.TIMES[s].name + ' at ' + TT.DISTRICTS[d].name);
-    }
-  }
-})();
-TT.sceneMeta = function (index) {
-  index = TT.clamp(Math.floor(index) || 0, 0, 35);
-  var d = Math.floor(index / 4), s = index % 4;
-  var pal = TT.cloneObj(TT.DISTRICTS[d]);
-  if (TT.TIMES[s].skyShift) pal.sky = TT.TIMES[s].skyShift;
-  return {
-    index: index, district: d, slot: s,
-    name: TT.SCENE_NAMES[index],
-    districtName: TT.DISTRICTS[d].name,
-    timeName: TT.TIMES[s].name, orb: TT.TIMES[s].orb,
-    palette: pal,
-    // Later districts are tighter: less clock, faster tide.
-    timeLimit: 165 - d * 6 - s * 3,
-    tideEvery: 26 - d          // seconds between automatic street floods
-  };
-};
+TT.SCENES = [];
+TT.DISTRICTS.forEach(function (d, di) {
+  d.scenes.forEach(function (name, si) {
+    TT.SCENES.push({ index: di * 4 + si, district: di, stop: si, name: name, hero: d.hero, pal: d.pal, night: !!d.night });
+  });
+});
